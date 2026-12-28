@@ -69,7 +69,7 @@ function afficher() {
   }
   if (!html && cherche) html = `<div class="cadre rien"><p>Aucun produit ne correspond à « ${h(cherche)} ».</p></div>`;
   else if (!html && pretes) html = `<div class="cadre rien"><h2>Commencez par un produit du frigo</h2><ol>
-      <li>Photographiez la date imprimée sur l'emballage.</li>
+      <li>Photographiez le produit, côté date. Pas besoin de zoomer.</li>
       <li>Vérifiez la date lue et donnez un nom au produit.</li>
       <li>La liste se range toute seule, le plus urgent en haut.</li></ol></div>`;
   $("liste").innerHTML = html;
@@ -167,12 +167,11 @@ async function photographier(quoi) {
   pour = quoi;
   if (quoi === "date") moteur();
   if (cameraRefusee) return $("fichier-photo").click();
-  $("viseur").classList.toggle("produit", quoi === "produit");
-  $("consigne").textContent = quoi === "date" ? "Placez la date dans le cadre" : "Placez le produit dans le cadre";
+  $("consigne").textContent = quoi === "date" ? "Cadrez le produit, date visible" : "Cadrez le produit tel que vous le reconnaissez";
   $("lampe").hidden = true;
   $("camera").showModal();
   try {
-    const f = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 1920 }, height: { ideal: 1080 } } });
+    const f = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: "environment" }, width: { ideal: 2560 }, height: { ideal: 1440 } } });
     if (!$("camera").open) return f.getTracks().forEach(t => t.stop());
     flux = f;
     $("video").srcObject = f;
@@ -202,7 +201,7 @@ $("declencher").onclick = () => {
   if (!v.videoWidth) return;
   // Ne garder que ce que montre le cadre, avec un peu de marge.
   const e = v.getBoundingClientRect(), c = $("viseur").getBoundingClientRect();
-  const k = Math.max(e.width / v.videoWidth, e.height / v.videoHeight), marge = pour === "date" ? 0.08 : 0;
+  const k = Math.max(e.width / v.videoWidth, e.height / v.videoHeight), marge = pour === "date" ? 0.04 : 0;
   const x = (c.left - e.left - (e.width - v.videoWidth * k) / 2 - c.width * marge) / k, y = (c.top - e.top - (e.height - v.videoHeight * k) / 2 - c.height * marge) / k;
   const toile = decoupe(v, x, y, c.width * (1 + 2 * marge) / k, c.height * (1 + 2 * marge) / k, v.videoWidth, v.videoHeight, 1600);
   navigator.vibrate?.(20);
@@ -229,15 +228,10 @@ function decoupe(source, x, y, l, t, L, H, max) {
   p.drawImage(source, x, y, l, t, 0, 0, c.width, c.height);
   return c;
 }
-function vignette(c, zone) {
-  let x = 0, y = 0, cote = Math.min(c.width, c.height);
-  if (zone) {
-    const xs = zone.map(p => p[0]), ys = zone.map(p => p[1]);
-    cote = Math.min(cote, Math.max(80, (Math.max(...xs) - Math.min(...xs)) * 1.15));
-    x = (Math.max(...xs) + Math.min(...xs) - cote) / 2; y = (Math.max(...ys) + Math.min(...ys) - cote) / 2;
-  } else { x = (c.width - cote) / 2; y = (c.height - cote) / 2; }
-  x = Math.max(0, Math.min(c.width - cote, x)); y = Math.max(0, Math.min(c.height - cote, y));
-  return decoupe(c, x, y, cote, cote, c.width, c.height, 180).toDataURL("image/jpeg", 0.72);
+// L'image de la liste montre toute la vue, pas seulement la date.
+function vignette(c) {
+  const cote = Math.min(c.width, c.height);
+  return decoupe(c, (c.width - cote) / 2, (c.height - cote) / 2, cote, cote, c.width, c.height, 240).toDataURL("image/jpeg", 0.75);
 }
 
 function recevoir(toile) {
@@ -252,6 +246,7 @@ function recevoir(toile) {
   const t = $("toile");
   t.width = toile.width; t.height = toile.height;
   t.getContext("2d").drawImage(toile, 0, 0);
+  if (!brouillon.photoProduit) { brouillon.photo = vignette(toile); montrerVignette(); }
   analyser(0, 0, toile.width, toile.height);
 }
 
@@ -277,9 +272,11 @@ const cocher = (nom, v) => { const r = document.querySelector(`input[name=${nom}
 const coche = nom => document.querySelector(`input[name=${nom}]:checked`).value;
 
 function montrerVignette() {
-  const src = brouillon.photoProduit ? donnees?.adressePhoto(brouillon) || (brouillon.photo?.startsWith("data:") ? brouillon.photo : "") : "";
+  const src = donnees?.adressePhoto(brouillon) || (brouillon.photo?.startsWith("data:") ? brouillon.photo : "");
   $("vignette").hidden = !src;
   if (src) $("vignette").src = src;
+  $("illustration-titre").textContent = src ? (brouillon.photoProduit ? "Changer la photo du produit" : "Photographier le produit à part") : "Ajouter une photo du produit";
+  $("illustration-aide").textContent = src && !brouillon.photoProduit ? "Utile si la date est dessous ou au dos." : "Elle s'affichera dans la liste.";
 }
 // Jour, mois, année en trois cases : corriger un seul chiffre mal lu prend un instant.
 function lireDate() {
@@ -344,10 +341,9 @@ async function analyser(x, y, l, t) {
   $("photo").classList.remove("lecture");
   if (!r) return etat("La lecture automatique n'est pas disponible. Vérifiez la connexion, ou saisissez la date ci-dessous.", true);
   const dates = r.dates.slice(0, 4);
-  if (!dates.length) { if (!b.photoProduit) b.photo = vignette(b.toile); return etat("Aucune date trouvée. Entourez-la sur la photo, ou saisissez-la ci-dessous.", true); }
+  if (!dates.length) return etat("Aucune date trouvée. Entourez-la sur la photo, ou saisissez-la ci-dessous.", true);
   b.zone = dates[0].zone?.map(([u, v]) => [u * k + x, v * k + y]) ?? null;
   tracer(b.zone);
-  if (!b.photoProduit) b.photo = vignette(b.toile, b.zone);
   if (!b.dateTouchee) choisirDate(dates[0]);
   if (r.doute) etat("Impression difficile à lire : comparez la date avec la photo.", true);
   else if (dates[0].mois) etat("Seul le mois est imprimé : la date va jusqu'à la fin du mois.");
@@ -457,6 +453,8 @@ addEventListener("appinstalled", () => { $("installer").hidden = true; });
 
 async function preparerHorsLigne() {
   if (surClaude || !("serviceWorker" in navigator)) return;
+  // Nouvelle version arrivée : on l'affiche tout de suite, sauf pendant une saisie.
+  if (navigator.serviceWorker.controller) navigator.serviceWorker.addEventListener("controllerchange", () => { if (!brouillon && !$("camera").open) location.reload(); });
   await navigator.serviceWorker.register("sw.js");
   // Une seule fois : télécharger la lecture des dates pour qu'elle marche sans connexion.
   const la = await caches.open("avant-le-moteur-1").then(c => c.keys()).catch(() => []);

@@ -51,8 +51,8 @@ section.depasse{background:var(--rouge)}section.depasse h2,section.depasse .quan
 section.vite{background:var(--jaune)}section.vite h2,section.vite .quand{color:var(--jaune-encre)}
 ul{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));column-gap:36px}
 li{display:grid;grid-template-columns:minmax(0,1fr) 48px;align-items:center;border-top:1px solid color-mix(in srgb,var(--encre) 16%,transparent)}
-.ouvrir{display:grid;grid-template-columns:60px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:12px 0;width:100%}
-.image{width:60px;height:60px;border-radius:12px;object-fit:cover;background:color-mix(in srgb,var(--encre) 9%,transparent);display:grid;place-items:center;font-weight:800;font-size:24px}
+.ouvrir{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;text-align:left;padding:12px 0;width:100%}
+.image{width:76px;height:76px;border-radius:14px;object-fit:cover;background:color-mix(in srgb,var(--encre) 9%,transparent);display:grid;place-items:center;font-weight:800;font-size:28px}
 .ouvrir b{display:block;font-weight:700;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
 .tampon{font:900 25px/1.15 Doto,monospace;letter-spacing:-.02em;white-space:nowrap}
 .tampon,#date input,#choix button{-webkit-text-stroke:.028em currentColor}
@@ -83,8 +83,7 @@ footer .lien{margin-right:18px;font-size:16px}
 dialog{border:0;padding:0;color:inherit}
 #camera{width:100%;height:100%;max-width:none;max-height:none;background:#000;color:#fff;overflow:hidden}
 #video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.viseur{position:absolute;left:50%;top:42%;translate:-50% -50%;width:min(86vw,620px);aspect-ratio:2/1;border-radius:18px;border:3px solid #ffdf6b;box-shadow:0 0 0 200vmax rgb(0 0 0/.5)}
-.viseur.produit{aspect-ratio:1;width:min(78vw,420px)}
+.viseur{position:absolute;left:50%;top:42%;translate:-50% -50%;width:min(90vw,62vh,640px);aspect-ratio:1;border-radius:18px;border:3px solid #ffdf6b;box-shadow:0 0 0 200vmax rgb(0 0 0/.5)}
 #consigne{position:absolute;left:20px;right:76px;top:calc(22px + env(safe-area-inset-top,0px));font-size:20px;font-weight:700;line-height:1.2}
 .rond{width:52px;height:52px;min-height:0;border-radius:50%;display:grid;place-items:center;background:var(--champ)}
 .rond svg{width:24px;height:24px}
@@ -121,11 +120,13 @@ form>label,legend{font-weight:700;font-size:16px;margin-top:8px;padding:0}
 .aide{color:var(--gris);font-size:16px;min-height:1.4em}
 .aide.passe{color:var(--rouge-encre);font-weight:600}
 #choix button{font:900 21px Doto,monospace}
-.nom{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
-#photo-produit{height:50px;border-radius:12px;background:var(--champ);display:grid;place-items:center;overflow:hidden}
-#photo-produit svg{width:26px;height:26px}
-#photo-produit img{width:50px;height:50px;object-fit:cover}
-#photo-produit:has(img:not([hidden])) svg{display:none}
+.illustration{display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px;align-items:center;text-align:left;margin-top:6px;border-radius:14px}
+.cadre-photo{width:76px;height:76px;border-radius:14px;background:var(--champ);display:grid;place-items:center;overflow:hidden}
+.cadre-photo svg{width:30px;height:30px}
+.cadre-photo img{width:76px;height:76px;object-fit:cover}
+.cadre-photo:has(img:not([hidden])) svg{display:none}
+.illustration b{display:block;color:var(--lien);font-weight:600;text-decoration:underline;text-underline-offset:3px;line-height:1.25}
+.illustration small{display:block;font-size:15px;color:var(--gris);line-height:1.3;margin-top:2px}
 fieldset{border:0;margin:0;padding:0}
 legend{margin-bottom:8px}
 .bascule{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--champ);border-radius:14px;padding:4px}

@@ -76,7 +76,7 @@
 <dialog id="camera" aria-label="Appareil photo">
   <video id="video" playsinline muted autoplay></video>
   <div class="viseur" id="viseur"></div>
-  <p id="consigne">Placez la date dans le cadre</p>
+  <p id="consigne">Cadrez le produit, date visible</p>
   <button type="button" class="rond" id="camera-fermer" aria-label="Fermer l'appareil photo">
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
   </button>
@@ -125,14 +125,16 @@
     <div id="choix" class="puces" role="group" aria-label="Autres dates possibles" hidden></div>
 
     <label for="nom">Produit</label>
-    <div class="nom">
-      <input type="text" id="nom" list="noms" placeholder="Yaourts, jambon, riz…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="80">
-      <button type="button" id="photo-produit" aria-label="Photographier le produit">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.2L9 4.5h6L16.8 7H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7Z"/><circle cx="12" cy="13" r="4"/></svg>
-        <img id="vignette" alt="Photo du produit" hidden>
-      </button>
-    </div>
+    <input type="text" id="nom" list="noms" placeholder="Yaourts, jambon, riz…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="80">
     <datalist id="noms"></datalist>
+
+    <button type="button" class="illustration" id="photo-produit">
+      <span class="cadre-photo">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.2L9 4.5h6L16.8 7H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7Z"/><circle cx="12" cy="13" r="4"/></svg>
+        <img id="vignette" alt="Photo affichée dans la liste" hidden>
+      </span>
+      <span><b id="illustration-titre">Ajouter une photo du produit</b><small id="illustration-aide">Elle s'affichera dans la liste.</small></span>
+    </button>
 
     <fieldset>
       <legend>Mention sur l'emballage</legend>

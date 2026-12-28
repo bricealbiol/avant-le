@@ -6,10 +6,16 @@ const CARACTERES = "0123456789:;<=>?@ABCDEFGHIJKLMNOPQRSTUVWXYZ[\\]^_`abcdefghij
 
 export function creerLecteur(ort, reperage, reconnaissance) {
   // image : { data: Uint8ClampedArray RGBA, width, height }
-  async function lignes(image, cote = 960) {
-    const zones = await reperer(image, cote);
+  async function lignes(image, cote = 960, fin = Infinity, chercher = null) {
+    // Un emballage entier porte beaucoup de textes : on lit d'abord ceux qui ont la forme d'une date.
+    const allure = z => (z.ratio > 2.2 && z.ratio < 13 ? 0 : 1);
+    const zones = (await reperer(image, cote)).sort((a, b) => allure(a) - allure(b));
     const lues = [];
-    for (const zone of zones.slice(0, 24)) {
+    let pres = null;                                     // la date trouvée : inutile de lire les paragraphes lointains
+    for (const [i, zone] of zones.slice(0, 70).entries()) {
+      if (i >= 16 && performance.now() > fin) break;
+      if (chercher && pres === null && i > 5 && allure(zone)) pres = autourDeLaDate(ordonner(lues), chercher) ?? false;
+      if (pres && !touche(boite(zone.coins), pres)) continue;
       let lu = await lire(decouper(image, zone));
       // Texte presque vertical : on ne sait pas dans quel sens il se lit, on garde le meilleur.
       if (zone.incertain || lu.confiance < 0.6) {
@@ -69,6 +75,18 @@ export function creerLecteur(ort, reperage, reconnaissance) {
   }
 
   return { lignes, relire };
+}
+
+const boite = c => [Math.min(...c.map(p => p[0])), Math.min(...c.map(p => p[1])), Math.max(...c.map(p => p[0])), Math.max(...c.map(p => p[1]))];
+const touche = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+// Si une date sûre est déjà lue, la partie de l'image où se trouvent les mentions « à consommer… ».
+function autourDeLaDate(lignes, chercher) {
+  const d = chercher(lignes)[0];
+  if (!d || d.score < 90) return null;
+  const m = lignes[d.ligne]?.morceaux.find(m => chercher([m.texte]).some(x => x.date === d.date));
+  if (!m) return null;
+  const h = Math.hypot(m.zone[3][0] - m.zone[0][0], m.zone[3][1] - m.zone[0][1]), [x0, y0, x1, y1] = boite(m.zone);
+  return [x0 - 3 * h, y0 - 3.5 * h, x1 + 3 * h, y1 + 1.5 * h];
 }
 
 function gonfler(c, m) {
@@ -171,7 +189,7 @@ function versImage(z, ex, ey) {
   if (ux < 0) { ux = -ux; uy = -uy; }                                // et se lit de gauche à droite
   const px = -uy, py = ux;
   const coin = (s, t) => [(z.cx + 0.5 + s * l / 2 * ux + t * h / 2 * px) * ex, (z.cy + 0.5 + s * l / 2 * uy + t * h / 2 * py) * ey];
-  return { coins: [coin(-1, -1), coin(1, -1), coin(1, 1), coin(-1, 1)], incertain: Math.abs(uy) > 0.75 };
+  return { coins: [coin(-1, -1), coin(1, -1), coin(1, 1), coin(-1, 1)], incertain: Math.abs(uy) > 0.75, ratio: l * ex / Math.max(1, h * ey) };
 }
 
 const retourner = z => ({ ...z, coins: [z.coins[2], z.coins[3], z.coins[0], z.coins[1]] });
@@ -232,10 +250,12 @@ export function adoucir(im, rayon) {
 // Photo → dates possibles. Plusieurs lectures ; quand elles se contredisent, le doute est signalé.
 export async function analyser(lecteur, image, trouverDates, aujourdhui = new Date()) {
   let lignes = [], dates = [];
+  const debut = performance.now();
   const grande = Math.max(image.width, image.height) > 1200;          // photo entière : la date peut y être petite
   for (const [rayon, cote] of [[0, 960], ...(grande ? [[0, 1536]] : []), [3, 960], [6, 640]]) {
     if (dates.length && dates[0].score >= 60) break;
-    const l = await lecteur.lignes(rayon ? adoucir(image, rayon) : image, cote), d = trouverDates(l, aujourdhui);
+    if (performance.now() - debut > 12000) break;
+    const l = await lecteur.lignes(rayon ? adoucir(image, rayon) : image, cote, debut + 15000, t => trouverDates(t, aujourdhui)), d = trouverDates(l, aujourdhui);
     if (d.length && (!dates.length || d[0].score > dates[0].score)) { dates = d; lignes = l; }
     else if (!lignes.length) lignes = l;
   }

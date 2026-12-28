@@ -1,5 +1,5 @@
 // Fait marcher l'application sans connexion.
-const COQUE = "avant-le-coque-1", MOTEUR = "avant-le-moteur-1";
+const COQUE = "avant-le-coque-2", MOTEUR = "avant-le-moteur-1";
 const FICHIERS = ["./", "style.css", "app.js", "donnees.js", "dates.js", "lecture.js", "ouvrier.js", "moteur/ort.mjs",
   "polices/gabarito.woff2", "polices/doto.woff2", "manifest.webmanifest", "icones/192.png", "icones/512.png", "icones/180.png"];
 
