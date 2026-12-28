@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Avant le</title>
+<meta name="claude:search" content="Application de suivi des dates de péremption des aliments. On photographie la date imprimée sur l'emballage, l'application la lit, puis range les produits du plus urgent au plus lointain, par frigo, congélateur ou placard. Grand bandeau bleu avec une brique de lait, dates en police à points. Autres noms : gestion du frigo, DLC, DDM, anti-gaspillage, expiry date tracker.">
+<meta name="description" content="Photographiez la date sur l'emballage, l'application la lit et vous dit quoi manger d'abord.">
+<meta name="theme-color" content="#1b46d8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Avant le">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icones/192.png">
+<link rel="apple-touch-icon" href="icones/180.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header>
+  <div class="cadre tete">
+    <div>
+      <p class="marque">Avant le</p>
+      <h1 id="titre">Vos dates de péremption</h1>
+      <p id="sous">Chargement de vos produits…</p>
+      <button type="button" id="installer" hidden>Installer l'application</button>
+    </div>
+    <svg class="brique" viewBox="0 0 232 272" role="img" aria-labelledby="brique-titre">
+      <title id="brique-titre">Brique de lait avec la prochaine date</title>
+      <ellipse cx="124" cy="261" rx="104" ry="9" fill="#12329f"/>
+      <path d="M160 100 214 84V240L160 262Z" fill="#c3d2fb"/>
+      <path d="M160 100 214 84 176 46Z" fill="#a9bdf6"/>
+      <path d="M18 100H160L176 46H42Z" fill="#e6ecfe"/>
+      <path d="M42 46H176V22H42Z" fill="#fff"/>
+      <path d="M42 41H176V46H42Z" fill="#c3d2fb"/>
+      <path d="M18 100H160V262H18Z" fill="#fff"/>
+      <path d="M18 214C52 194 84 232 118 214 136 205 148 204 160 208V262H18Z" fill="#ffdf6b"/>
+      <path d="M160 208C180 214 196 196 214 190V240L160 262Z" fill="#e5bd3c"/>
+      <text x="89" y="136" text-anchor="middle" class="b-petit">avant le</text>
+      <text x="89" y="172" text-anchor="middle" class="b-date" id="brique-date">--/--/--</text>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <div class="cadre outils" id="outils" hidden>
+    <div class="puces" id="lieux" role="group" aria-label="Filtrer par endroit"></div>
+    <input type="search" id="recherche" placeholder="Chercher un produit" aria-label="Chercher un produit" autocomplete="off">
+  </div>
+  <div id="liste"></div>
+</main>
+
+<footer class="cadre">
+  <p id="pied"></p>
+  <div id="sauvegarde" hidden>
+    <button type="button" class="lien" id="exporter">Enregistrer une sauvegarde</button>
+    <button type="button" class="lien" id="restaurer">Restaurer une sauvegarde</button>
+    <input type="file" id="fichier-sauvegarde" accept="application/json,.json" hidden>
+  </div>
+</footer>
+
+<div class="barre">
+  <div class="cadre">
+    <button type="button" class="fort" id="photographier">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.2L9 4.5h6L16.8 7H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7Z"/><circle cx="12" cy="13" r="4"/></svg>
+      Photographier une date
+    </button>
+    <button type="button" class="doux" id="saisir">Saisir</button>
+  </div>
+</div>
+
+<input type="file" id="fichier-photo" accept="image/*" capture="environment" hidden>
+<input type="file" id="fichier-galerie" accept="image/*" hidden>
+
+<dialog id="camera" aria-label="Appareil photo">
+  <video id="video" playsinline muted autoplay></video>
+  <div class="viseur" id="viseur"></div>
+  <p id="consigne">Placez la date dans le cadre</p>
+  <button type="button" class="rond" id="camera-fermer" aria-label="Fermer l'appareil photo">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+  </button>
+  <div class="commandes">
+    <button type="button" class="rond" id="galerie" aria-label="Choisir une photo déjà prise">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="m3.5 17 5-5.500 4 4 3-2.500 5 4.500"/><circle cx="15.500" cy="9" r="1.500"/></svg>
+    </button>
+    <button type="button" id="declencher" aria-label="Prendre la photo"></button>
+    <button type="button" class="rond" id="lampe" aria-label="Allumer la lampe" aria-pressed="false" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2.500 5 13.500h6l-1 8 8-11h-6l1-8Z"/></svg>
+    </button>
+  </div>
+</dialog>
+
+<dialog id="fiche" aria-labelledby="fiche-titre">
+  <form id="formulaire" method="dialog" novalidate>
+    <div class="fiche-tete">
+      <h2 id="fiche-titre">Nouveau produit</h2>
+      <button type="button" class="rond" id="fiche-fermer" aria-label="Fermer sans enregistrer">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+
+    <div id="cliche" hidden>
+      <div class="photo" id="photo">
+        <canvas id="toile"></canvas>
+        <svg id="calque" aria-hidden="true"></svg>
+      </div>
+      <div class="cliche-actions">
+        <button type="button" class="lien" id="entourer">Entourer la date</button>
+        <button type="button" class="lien" id="reprendre">Reprendre la photo</button>
+      </div>
+    </div>
+
+    <p id="etat" role="status" hidden></p>
+
+    <fieldset class="date" id="date" aria-describedby="date-dite">
+      <legend>Date sur l'emballage</legend>
+      <div>
+        <input type="text" id="jj" inputmode="numeric" maxlength="2" placeholder="JJ" aria-label="Jour" autocomplete="off"><i aria-hidden="true">/</i>
+        <input type="text" id="mm" inputmode="numeric" maxlength="2" placeholder="MM" aria-label="Mois" autocomplete="off"><i aria-hidden="true">/</i>
+        <input type="text" id="aa" inputmode="numeric" maxlength="4" placeholder="AAAA" aria-label="Année" autocomplete="off">
+      </div>
+    </fieldset>
+    <p id="date-dite" class="aide"></p>
+    <div id="choix" class="puces" role="group" aria-label="Autres dates possibles" hidden></div>
+
+    <label for="nom">Produit</label>
+    <div class="nom">
+      <input type="text" id="nom" list="noms" placeholder="Yaourts, jambon, riz…" autocomplete="off" autocapitalize="sentences" enterkeyhint="done" maxlength="80">
+      <button type="button" id="photo-produit" aria-label="Photographier le produit">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h3.2L9 4.5h6L16.8 7H20a1.5 1.5 0 0 1 1.5 1.5v10A1.5 1.5 0 0 1 20 20H4a1.5 1.5 0 0 1-1.5-1.5v-10A1.5 1.5 0 0 1 4 7Z"/><circle cx="12" cy="13" r="4"/></svg>
+        <img id="vignette" alt="Photo du produit" hidden>
+      </button>
+    </div>
+    <datalist id="noms"></datalist>
+
+    <fieldset>
+      <legend>Mention sur l'emballage</legend>
+      <div class="bascule">
+        <label><input type="radio" name="type" id="type-dlc" value="DLC" checked><span>À consommer jusqu'au</span></label>
+        <label><input type="radio" name="type" id="type-ddm" value="DDM"><span>De préférence avant</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset>
+      <legend>Rangé dans</legend>
+      <div class="bascule">
+        <label><input type="radio" name="lieu" id="lieu-frigo" value="frigo" checked><span>Frigo</span></label>
+        <label><input type="radio" name="lieu" id="lieu-congelateur" value="congelateur"><span>Congélateur</span></label>
+        <label><input type="radio" name="lieu" id="lieu-placard" value="placard"><span>Placard</span></label>
+      </div>
+    </fieldset>
+
+    <div class="fiche-pied">
+      <button type="submit" class="fort" id="enregistrer">Enregistrer</button>
+      <button type="submit" class="doux" id="suivant" value="suivant">Enregistrer et continuer</button>
+      <button type="button" class="lien danger" id="supprimer" hidden>Supprimer ce produit</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="avis" role="status" hidden><span id="avis-texte"></span><button type="button" id="annuler">Annuler</button></div>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

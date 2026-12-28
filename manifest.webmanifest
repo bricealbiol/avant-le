@@ -1,0 +1,19 @@
+{
+  "name": "Avant le : dates de péremption",
+  "short_name": "Avant le",
+  "description": "Photographiez la date sur l'emballage, l'application la lit et vous dit quoi manger d'abord.",
+  "lang": "fr",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1b46d8",
+  "theme_color": "#1b46d8",
+  "categories": ["food", "utilities"],
+  "icons": [
+    { "src": "icones/192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icones/512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icones/512-pleine.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
